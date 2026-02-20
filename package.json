@@ -1,0 +1,19 @@
+{
+  "name": "signup-form-with-questions",
+  "version": "1.0.0",
+  "description": "Single-page signup tool with onboarding questions and Socket.io event emission",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "bcryptjs": "^2.4.3",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Your Account</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand:    #6c63ff;
+      --brand-dk: #574fd6;
+      --success:  #22c55e;
+      --error:    #ef4444;
+      --bg:       #f5f5f7;
+      --card-bg:  #ffffff;
+      --text:     #1a1a2e;
+      --muted:    #6b7280;
+      --border:   #e5e7eb;
+      --radius:   12px;
+      --shadow:   0 8px 40px rgba(0,0,0,.10);
+      --trans:    .25s ease;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: var(--text);
+    }
+
+    /* ── Card ─────────────────────────────────────────────────────────────── */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+    }
+
+    /* ── Progress Bar ─────────────────────────────────────────────────────── */
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--brand);
+      transition: width var(--trans);
+    }
+
+    /* ── Header ───────────────────────────────────────────────────────────── */
+    .card-header {
+      padding: 32px 40px 0;
+    }
+    .step-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+    .card-title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .card-subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ── Body ─────────────────────────────────────────────────────────────── */
+    .card-body { padding: 28px 40px; }
+
+    /* ── Steps ────────────────────────────────────────────────────────────── */
+    .step { display: none; }
+    .step.active { display: block; }
+
+    /* ── Form Elements ────────────────────────────────────────────────────── */
+    .field { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .required { color: var(--brand); margin-left: 2px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fafafa;
+      outline: none;
+      transition: border-color var(--trans), box-shadow var(--trans);
+    }
+    input:focus, select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(108,99,255,.15);
+      background: #fff;
+    }
+    input.invalid { border-color: var(--error); }
+    input.valid   { border-color: var(--success); }
+
+    .field-hint {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .field-error {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--error);
+      display: none;
+    }
+    .field-error.visible { display: block; }
+
+    /* Password strength */
+    .pw-strength { margin-top: 8px; display: flex; gap: 4px; }
+    .pw-bar {
+      flex: 1; height: 4px; border-radius: 2px;
+      background: var(--border);
+      transition: background var(--trans);
+    }
+    .pw-bar.weak   { background: var(--error); }
+    .pw-bar.medium { background: #f59e0b; }
+    .pw-bar.strong { background: var(--success); }
+    .pw-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* Email status */
+    .email-status {
+      margin-top: 5px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .email-status.checking { color: var(--muted); }
+    .email-status.taken    { color: var(--error); }
+    .email-status.free     { color: var(--success); }
+
+    /* ── Choice Cards (question options) ──────────────────────────────────── */
+    .choices { display: grid; gap: 10px; }
+    .choices.cols-2 { grid-template-columns: 1fr 1fr; }
+
+    .choice-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color var(--trans), background var(--trans);
+      user-select: none;
+    }
+    .choice-card:hover { border-color: var(--brand); background: #f5f3ff; }
+    .choice-card.selected {
+      border-color: var(--brand);
+      background: #ede9fe;
+    }
+    .choice-card input[type="radio"],
+    .choice-card input[type="checkbox"] { display: none; }
+    .choice-icon { font-size: 20px; line-height: 1; }
+    .choice-text { font-size: 13px; font-weight: 500; }
+
+    /* ── Checkbox row ─────────────────────────────────────────────────────── */
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px;
+      accent-color: var(--brand);
+    }
+    .checkbox-row a { color: var(--brand); text-decoration: none; }
+    .checkbox-row a:hover { text-decoration: underline; }
+
+    /* ── Buttons ──────────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--trans), opacity var(--trans), transform .1s;
+    }
+    .btn:active:not(:disabled) { transform: scale(.98); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-dk); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--brand);
+      border: 1.5px solid var(--brand);
+    }
+    .btn-outline:hover:not(:disabled) { background: #f5f3ff; }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 8px; }
+    .btn-row .btn { flex: 1; }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Global Error Banner ──────────────────────────────────────────────── */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .alert.visible { display: block; }
+    .alert-error   { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+    /* ── Success Screen ───────────────────────────────────────────────────── */
+    #step-success {
+      text-align: center;
+      padding: 40px 40px;
+    }
+    .success-icon {
+      font-size: 56px;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .success-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .success-msg   { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    /* ── Step dots ────────────────────────────────────────────────────────── */
+    .step-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 40px 28px;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background var(--trans), transform var(--trans);
+    }
+    .dot.active { background: var(--brand); transform: scale(1.25); }
+    .dot.done   { background: var(--success); }
+
+    /* ── Footer ───────────────────────────────────────────────────────────── */
+    .card-footer {
+      padding: 0 40px 28px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .card-footer a { color: var(--brand); text-decoration: none; }
+    .card-footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 480px) {
+      .card-header, .card-body { padding-left: 24px; padding-right: 24px; }
+      .choices.cols-2 { grid-template-columns: 1fr; }
+      .card-footer, .step-dots { padding-left: 24px; padding-right: 24px; }
+      #step-success { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" role="main">
+
+  <!-- Progress bar -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:33%"></div>
+  </div>
+
+  <!-- Header -->
+  <div class="card-header">
+    <div class="step-label" id="step-label">Step 1 of 3</div>
+    <h1 class="card-title" id="card-title">Create your account</h1>
+    <p class="card-subtitle" id="card-subtitle">
+      Fill in the details below to get started.
+    </p>
+  </div>
+
+  <!-- Body -->
+  <div class="card-body">
+
+    <!-- Global alert -->
+    <div class="alert" id="global-alert" role="alert"></div>
+
+    <!-- ── Step 1: Account Info ─────────────────────────────────────────── -->
+    <div class="step active" id="step-1">
+      <div class="field">
+        <label for="name">Full Name <span class="required">*</span></label>
+        <input type="text" id="name" placeholder="Jane Doe" autocomplete="name" />
+        <div class="field-error" id="name-error">Please enter your full name.</div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email Address <span class="required">*</span></label>
+        <input type="email" id="email" placeholder="jane@example.com" autocomplete="email" />
+        <div class="email-status" id="email-status"></div>
+        <div class="field-error" id="email-error">Please enter a valid email address.</div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password <span class="required">*</span></label>
+        <input type="password" id="password" placeholder="At least 8 characters" autocomplete="new-password" />
+        <div class="pw-strength">
+          <div class="pw-bar" id="pw-bar-1"></div>
+          <div class="pw-bar" id="pw-bar-2"></div>
+          <div class="pw-bar" id="pw-bar-3"></div>
+        </div>
+        <div class="pw-label" id="pw-label"></div>
+        <div class="field-error" id="password-error">Password must be at least 8 characters.</div>
+      </div>
+
+      <div class="field">
+        <div class="checkbox-row">
+          <input type="checkbox" id="terms" />
+          <label for="terms" style="font-weight:400; cursor:pointer;">
+            I agree to the <a href="#">Terms of Service</a> and
+            <a href="#">Privacy Policy</a>
+          </label>
+        </div>
+        <div class="field-error" id="terms-error">You must accept the terms to continue.</div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-step1">
+        Continue
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ── Step 2: Onboarding Questions ────────────────────────────────── -->
+    <div class="step" id="step-2">
+
+      <div class="field">
+        <label>What best describes your role? <span class="required">*</span></label>
+        <div class="choices cols-2" id="role-choices">
+          <label class="choice-card">
+            <input type="radio" name="role" value="developer" />
+            <span class="choice-icon">👩‍💻</span>
+            <span class="choice-text">Developer</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="role" value="designer" />
+            <span class="choice-icon">🎨</span>
+            <span class="choice-text">Designer</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="role" value="product" />
+            <span class="choice-icon">📋</span>
+            <span class="choice-text">Product Manager</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="role" value="other" />
+            <span class="choice-icon">🙋</span>
+            <span class="choice-text">Other</span>
+          </label>
+        </div>
+        <div class="field-error" id="role-error">Please select your role.</div>
+      </div>
+
+      <div class="field">
+        <label>What is your primary goal? <span class="required">*</span></label>
+        <div class="choices" id="goal-choices">
+          <label class="choice-card">
+            <input type="radio" name="goal" value="ship_faster" />
+            <span class="choice-icon">🚀</span>
+            <span class="choice-text">Ship products faster</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="goal" value="collaborate" />
+            <span class="choice-icon">🤝</span>
+            <span class="choice-text">Improve team collaboration</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="goal" value="automate" />
+            <span class="choice-icon">⚙️</span>
+            <span class="choice-text">Automate workflows</span>
+          </label>
+        </div>
+        <div class="field-error" id="goal-error">Please select a primary goal.</div>
+      </div>
+
+      <div class="field">
+        <label for="team-size">Team size</label>
+        <select id="team-size">
+          <option value="" disabled selected>Select your team size</option>
+          <option value="solo">Just me</option>
+          <option value="small">2–10 people</option>
+          <option value="medium">11–50 people</option>
+          <option value="large">50+ people</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>How did you hear about us?</label>
+        <div class="choices cols-2" id="source-choices">
+          <label class="choice-card">
+            <input type="radio" name="source" value="social" />
+            <span class="choice-icon">📱</span>
+            <span class="choice-text">Social Media</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="source" value="friend" />
+            <span class="choice-icon">👋</span>
+            <span class="choice-text">Friend / Colleague</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="source" value="search" />
+            <span class="choice-icon">🔍</span>
+            <span class="choice-text">Search Engine</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="source" value="other" />
+            <span class="choice-icon">✨</span>
+            <span class="choice-text">Other</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" id="btn-back">Back</button>
+        <button class="btn btn-primary" id="btn-step2">
+          Create Account
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Step 3: Success ─────────────────────────────────────────────── -->
+    <div class="step" id="step-3">
+      <div id="step-success">
+        <span class="success-icon">🎉</span>
+        <h2 class="success-title" id="success-title">You're all set!</h2>
+        <p class="success-msg" id="success-msg">
+          Your account has been created. Check your inbox for a confirmation email.
+        </p>
+      </div>
+    </div>
+
+  </div><!-- /.card-body -->
+
+  <!-- Step dots -->
+  <div class="step-dots" id="step-dots">
+    <div class="dot active" data-step="1"></div>
+    <div class="dot" data-step="2"></div>
+    <div class="dot" data-step="3"></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="card-footer" id="card-footer">
+    Already have an account? <a href="#">Sign in</a>
+  </div>
+
+</div><!-- /.card -->
+
+<!-- Socket.io client (served by the server automatically) -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  /* ── Socket ───────────────────────────────────────────────────────────── */
+  const socket = io();
+
+  /* ── State ────────────────────────────────────────────────────────────── */
+  let currentStep = 1;
+  let emailCheckTimer = null;
+  let emailAvailable = true;
+
+  /* ── DOM refs ─────────────────────────────────────────────────────────── */
+  const $  = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  const progressFill  = $('#progress-fill');
+  const stepLabel     = $('#step-label');
+  const cardTitle     = $('#card-title');
+  const cardSubtitle  = $('#card-subtitle');
+  const globalAlert   = $('#global-alert');
+  const cardFooter    = $('#card-footer');
+
+  /* ── Helpers ──────────────────────────────────────────────────────────── */
+  function showAlert(msg, type = 'error') {
+    globalAlert.textContent = msg;
+    globalAlert.className = `alert alert-${type} visible`;
+  }
+  function hideAlert() {
+    globalAlert.className = 'alert';
+  }
+
+  function setFieldError(id, msg) {
+    const el = $(`#${id}-error`);
+    if (el) { el.textContent = msg; el.classList.add('visible'); }
+    const input = $(`#${id}`);
+    if (input) input.classList.add('invalid');
+  }
+  function clearFieldError(id) {
+    const el = $(`#${id}-error`);
+    if (el) el.classList.remove('visible');
+    const input = $(`#${id}`);
+    if (input) input.classList.remove('invalid');
+  }
+
+  function goToStep(n) {
+    $$('.step').forEach(s => s.classList.remove('active'));
+    $(`#step-${n}`).classList.add('active');
+    currentStep = n;
+
+    const dots  = $$('.dot');
+    dots.forEach((d, i) => {
+      d.classList.remove('active', 'done');
+      if (i + 1 < n)      d.classList.add('done');
+      else if (i + 1 === n) d.classList.add('active');
+    });
+
+    const configs = {
+      1: { progress: '33%',  label: 'Step 1 of 3', title: 'Create your account',     subtitle: 'Fill in the details below to get started.' },
+      2: { progress: '67%',  label: 'Step 2 of 3', title: 'Tell us about yourself',  subtitle: 'Help us personalise your experience.' },
+      3: { progress: '100%', label: 'Step 3 of 3', title: '', subtitle: '' },
+    };
+    const cfg = configs[n];
+    progressFill.style.width  = cfg.progress;
+    stepLabel.textContent     = cfg.label;
+    cardTitle.textContent     = cfg.title;
+    cardSubtitle.textContent  = cfg.subtitle;
+
+    if (n === 3) {
+      cardFooter.style.display = 'none';
+      $('#step-dots').style.display = 'none';
+    }
+  }
+
+  /* ── Password Strength ────────────────────────────────────────────────── */
+  function calcStrength(pw) {
+    let score = 0;
+    if (pw.length >= 8)  score++;
+    if (pw.length >= 12) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/\d/.test(pw))   score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return Math.min(score, 3);
+  }
+
+  $('#password').addEventListener('input', () => {
+    const pw  = $('#password').value;
+    const str = calcStrength(pw);
+    const bars  = [1,2,3].map(i => $(`#pw-bar-${i}`));
+    const label = $('#pw-label');
+    const cls   = ['', 'weak', 'medium', 'strong'];
+    bars.forEach((b, i) => {
+      b.className = 'pw-bar';
+      if (str > i) b.classList.add(cls[str]);
+    });
+    label.textContent = pw.length === 0 ? '' : ['', 'Weak', 'Medium', 'Strong'][str];
+    label.style.color = ['', 'var(--error)', '#f59e0b', 'var(--success)'][str];
+  });
+
+  /* ── Email availability check ─────────────────────────────────────────── */
+  const emailStatus = $('#email-status');
+
+  $('#email').addEventListener('input', () => {
+    clearTimeout(emailCheckTimer);
+    clearFieldError('email');
+    emailStatus.className = 'email-status';
+    emailStatus.textContent = '';
+    emailAvailable = true;
+
+    const val = $('#email').value.trim();
+    if (!val || !val.includes('@')) return;
+
+    emailCheckTimer = setTimeout(() => {
+      emailStatus.className = 'email-status checking';
+      emailStatus.textContent = 'Checking availability…';
+
+      socket.emit('user:check_email', val, ({ available }) => {
+        emailAvailable = available;
+        if (available) {
+          emailStatus.className = 'email-status free';
+          emailStatus.innerHTML = '&#10003; Email is available';
+        } else {
+          emailStatus.className = 'email-status taken';
+          emailStatus.innerHTML = '&#10007; Email is already in use';
+        }
+      });
+    }, 600);
+  });
+
+  /* ── Choice cards (radio) ─────────────────────────────────────────────── */
+  function initChoices(containerId) {
+    const container = $(`#${containerId}`);
+    container.querySelectorAll('.choice-card').forEach(card => {
+      card.addEventListener('click', () => {
+        container.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+      });
+    });
+  }
+  initChoices('role-choices');
+  initChoices('goal-choices');
+  initChoices('source-choices');
+
+  /* ── Step 1 validation & next ─────────────────────────────────────────── */
+  $('#btn-step1').addEventListener('click', () => {
+    hideAlert();
+    let valid = true;
+
+    const name = $('#name').value.trim();
+    clearFieldError('name');
+    if (!name) { setFieldError('name', 'Please enter your full name.'); valid = false; }
+
+    const email = $('#email').value.trim();
+    clearFieldError('email');
+    if (!email || !email.includes('@') || !email.includes('.')) {
+      setFieldError('email', 'Please enter a valid email address.'); valid = false;
+    } else if (!emailAvailable) {
+      setFieldError('email', 'This email is already taken.'); valid = false;
+    }
+
+    const password = $('#password').value;
+    clearFieldError('password');
+    if (!password || password.length < 8) {
+      setFieldError('password', 'Password must be at least 8 characters.'); valid = false;
+    }
+
+    clearFieldError('terms');
+    if (!$('#terms').checked) {
+      setFieldError('terms', 'You must accept the terms to continue.'); valid = false;
+    }
+
+    if (valid) goToStep(2);
+  });
+
+  /* ── Step 2 back ──────────────────────────────────────────────────────── */
+  $('#btn-back').addEventListener('click', () => { hideAlert(); goToStep(1); });
+
+  /* ── Step 2 submit ────────────────────────────────────────────────────── */
+  $('#btn-step2').addEventListener('click', () => {
+    hideAlert();
+    let valid = true;
+
+    const role = document.querySelector('input[name="role"]:checked');
+    if (!role) { setFieldError('role', 'Please select your role.'); valid = false; }
+    else clearFieldError('role');
+
+    const goal = document.querySelector('input[name="goal"]:checked');
+    if (!goal) { setFieldError('goal', 'Please select a primary goal.'); valid = false; }
+    else clearFieldError('goal');
+
+    if (!valid) return;
+
+    // Gather all data
+    const source   = document.querySelector('input[name="source"]:checked');
+    const teamSize = $('#team-size').value;
+
+    const payload = {
+      name:     $('#name').value.trim(),
+      email:    $('#email').value.trim(),
+      password: $('#password').value,
+      answers: {
+        role:     role.value,
+        goal:     goal.value,
+        teamSize: teamSize || null,
+        source:   source ? source.value : null,
+      },
+    };
+
+    // Disable button & show spinner
+    const btn = $('#btn-step2');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Creating account…';
+
+    // ── Emit to server ───────────────────────────────────────────────────
+    socket.emit('user:signup', payload, (response) => {
+      btn.disabled = false;
+      btn.innerHTML = 'Create Account';
+
+      if (!response.success) {
+        showAlert(response.error || 'Something went wrong. Please try again.');
+        return;
+      }
+
+      // Update success screen
+      $('#success-title').textContent = `Welcome aboard! 🎉`;
+      $('#success-msg').textContent   =
+        `${response.message} We're excited to have you. Dive in whenever you're ready!`;
+
+      goToStep(3);
+    });
+  });
+
+  /* ── Listen for broadcast events (e.g. admin dashboard, logging) ──────── */
+  socket.on('db:user_created', (user) => {
+    console.log('[Event] db:user_created →', user);
+  });
+</script>
+</body>
+</html>
